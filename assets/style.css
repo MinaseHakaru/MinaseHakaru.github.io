@@ -292,6 +292,22 @@
     .rv-field input[type="number"], .rv-field.narrow input[type="number"]{ width: 100%; }
   }
 
+  /* ---- compound interest tool ---- */
+  .ci-guide{ font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+  .ci-fields{ display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .ci-field{ display: flex; flex-direction: column; gap: 6px; }
+  .ci-field label{ font-size: 0.78rem; color: var(--ink-soft); }
+  .ci-field input[type="number"]{ width: 150px; font-size: 1.05rem; padding: 9px 12px; }
+  .ci-field.narrow input[type="number"]{ width: 110px; }
+  .ci-grid{ grid-template-columns: repeat(3, 1fr); }
+  .ci-grid .stat-tile{ padding: 10px; }
+  .ci-grid .stat-tile .val{ font-size: 1.05rem; }
+  @media (max-width: 520px){
+    .ci-grid{ grid-template-columns: 1fr; }
+    .ci-field{ flex: 1 1 140px; }
+    .ci-field input[type="number"], .ci-field.narrow input[type="number"]{ width: 100%; }
+  }
+
   /* ---- tool documentation ----
      使い方 → 計算の考え方 → 例 → 注意 の4ブロック。数字ツールの標準形。 */
   .tool-doc{ margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }

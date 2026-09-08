@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>複利 | 道具帖</title>
+<meta name="description" content="元本と毎月の積立額から、複利でどれだけ将来額が増えるかを測ります。入力した数値は送信されません。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="道具帖">
+<meta property="og:title" content="複利 | 道具帖">
+<meta property="og:description" content="元本と毎月の積立額から、複利でどれだけ将来額が増えるかを測ります。入力した数値は送信されません。">
+<meta property="og:url" content="https://minasehakaru.github.io/tools/numbers/compound-interest/">
+<meta property="og:image" content="https://minasehakaru.github.io/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand-link" href="/"><span class="mark">帖</span><span class="name">道具帖</span></a>
+    <nav class="tool-links">
+      <a href="/tools/writing/character-count/">文字数カウント</a>
+      <a href="/tools/writing/width-converter/">全角⇔半角</a>
+      <a href="/tools/writing/kana-romaji/">かな⇔ローマ字</a>
+      <a href="/tools/writing/manuscript-paper/">原稿用紙</a>
+      <a href="/tools/writing/kanji-check/">漢字利用チェック</a>
+      <a href="/tools/numbers/number-comparison/">数くらべ</a>
+      <a href="/tools/numbers/real-value/">実質値</a>
+      <a href="/tools/numbers/compound-interest/" class="active">複利</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="view">
+    <div class="tool-header">
+      <a class="back" href="/">← 道具帖トップ</a>
+      <p class="category">数字を読み解く</p>
+      <h2>複利</h2>
+      <p class="desc">元本と毎月の積立が、複利でどれだけ増えるかを測ります。</p>
+    </div>
+    <div class="panel">
+      <div class="tool-body stack">
+        <p class="ci-guide">元本・毎月の積立額・年率・期間から、将来いくらになるかを測ります。</p>
+
+        <div class="ci-fields">
+          <div class="ci-field">
+            <label for="ci-principal">最初の元本（円）</label>
+            <input type="number" id="ci-principal" aria-label="最初の元本の入力欄（円）" inputmode="decimal" placeholder="1000000">
+          </div>
+          <div class="ci-field">
+            <label for="ci-contribution">毎月の積立額（円）</label>
+            <input type="number" id="ci-contribution" aria-label="毎月の積立額の入力欄（円）" inputmode="decimal" placeholder="30000">
+          </div>
+          <div class="ci-field narrow">
+            <label for="ci-rate">年率（％）</label>
+            <input type="number" id="ci-rate" aria-label="年率の入力欄（パーセント）" inputmode="decimal" step="0.1" placeholder="5">
+          </div>
+          <div class="ci-field narrow">
+            <label for="ci-years">期間（年）</label>
+            <input type="number" id="ci-years" aria-label="期間の入力欄（年）" inputmode="decimal" placeholder="10">
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="ghost" id="ci-reset">リセット</button>
+        </div>
+
+        <div id="ci-results" hidden>
+          <div class="stat-grid ci-grid">
+            <div class="stat-tile"><div class="val" id="ci-future">—</div><div class="lbl">将来額</div></div>
+            <div class="stat-tile"><div class="val" id="ci-invested">—</div><div class="lbl">入れた金額</div></div>
+            <div class="stat-tile"><div class="val" id="ci-gain">—</div><div class="lbl">運用益</div></div>
+          </div>
+          <p class="result-note" id="ci-note" hidden></p>
+          <div class="result-sentence-label">文章にすると</div>
+          <div class="result-sentence" id="ci-sentence-box">
+            <button class="ghost copy-inline" id="ci-copy" aria-label="結果の文章をコピー">コピー</button>
+            <span id="ci-sentence"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-doc">
+      <section>
+        <h3>使い方</h3>
+        <p>元本・毎月の積立額・年率・期間（年）を入れてください。毎月の積立額を0円にすれば、一括で投資したお金が複利でどう増えるかだけを測れます。元本を0円にすれば、積み立てだけの将来額を測れます。</p>
+        <p>積立は毎月末に行うものとして計算します。年率にマイナスを入れれば、資産が目減りしていく場合も測れます。</p>
+      </section>
+
+      <section>
+        <h3>計算の考え方</h3>
+        <div class="formula">月利 = (1 + 年率) の12乗根 − 1
+
+<b>将来額 = 元本 ×(1 + 月利)^月数 + 毎月の積立額 ×{(1 + 月利)^月数 − 1} ÷ 月利</b>
+
+運用益 = 将来額 −（元本 + 毎月の積立額 × 月数）</div>
+        <p>年率を単純に12で割った値を月利にはしていません。入力した「年率5%」を、1年後にちょうど5%増える利率として扱いたいからです。年率をそのまま12で割ると、月々の複利が重なった1年後の実際の増加率は、入力した年率よりわずかに大きくなってしまいます（年5%なら、1年後は約5.116%）。ここでは、1年間複利で運用するとちょうど入力した年率のぶんだけ増える月利を先に求め、その月利で毎月複利計算しています。</p>
+        <p>毎月の積立は、月の終わりに行うものとして計算します。そのため、早く積み立てたお金ほど長く運用され、最終月の積立額には、その月の運用益は付きません。</p>
+      </section>
+
+      <section>
+        <h3>例</h3>
+        <p>元本100万円、毎月3万円を、年率5%で10年間（120か月）運用した場合で測ります。月利は、1年でちょうど5%増えるように換算した約0.407%です。</p>
+        <p>将来額は約626万円。入れた金額は合計460万円（100万円＋3万円×120か月）なので、運用益は約166万円です。</p>
+      </section>
+
+      <section>
+        <h3>注意</h3>
+        <ul>
+          <li>ここでの「年率」は、その率がずっと続いた場合の試算です。実際の運用成果は年によって変動するため、将来の実際の増え方を保証したり予測したりするものではありません。</li>
+          <li>税金・手数料は含んでいません。実際に受け取れる金額は、口座の種類や金融機関の手数料によって変わります。</li>
+          <li>物価の変動（インフレ）は考慮していません。将来の金額が同じ数字でも、そのとき買えるものの量は今と同じとは限りません。</li>
+        </ul>
+        <p style="margin-top:12px;">物価の変化を考えに入れた実質的な価値を知りたいときは、<a href="/tools/numbers/real-value/">実質値</a>と組み合わせて考えてください。</p>
+      </section>
+    </div>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <p>入力内容はすべてブラウザ内で処理され、外部には送信されません。</p>
+  <p>水瀬衡が、文章や経済を書くときに使う小さな『ものさし』をもとにつくっています。</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  "use strict";
+  const { copyText, fmtNum } = window.Toolbox;
+
+  /* ===================== 複利 ===================== */
+  (function initCompoundInterest(){
+    const principalEl = document.getElementById('ci-principal');
+    const contribEl   = document.getElementById('ci-contribution');
+    const rateEl      = document.getElementById('ci-rate');
+    const yearsEl     = document.getElementById('ci-years');
+    const resultsEl   = document.getElementById('ci-results');
+    const futureEl    = document.getElementById('ci-future');
+    const investedEl  = document.getElementById('ci-invested');
+    const gainEl      = document.getElementById('ci-gain');
+    const noteEl      = document.getElementById('ci-note');
+    const sentenceEl  = document.getElementById('ci-sentence');
+    const resetBtn    = document.getElementById('ci-reset');
+    const copyBtn     = document.getElementById('ci-copy');
+
+    const MINUS = '−';
+    const MAX_YEARS  = 100;
+    const MAX_AMOUNT = 1e15;   // 1000兆円（元本・毎月積立額それぞれの入力上限）
+    const MAX_FUTURE = 1e16;   // 1京円（将来額・入れた金額、どちらの表示上限にも使う）
+
+    function setDash(el){
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.className = 'val-dash';
+      span.textContent = '—';
+      el.appendChild(span);
+    }
+    function neg(str){ return String(str).replace(/^-/, MINUS); }
+    function yen(n){ return neg(fmtNum(Math.round(n))) + '円'; }
+    /* 「約」は計算結果が不正確だから付けるのではなく、表示のために丸めたときに付ける。
+       工程8（実質値）で確立した規則をそのまま踏襲する。表示解像度は金額なら1円。
+       判定に === は使わず、浮動小数の誤差より大きく表示解像度より十分小さい
+       1e-9 を許容差とする。これは表示上の丸め判定専用で、下の月利=0の分岐
+       （数式そのものの0÷0を避けるための厳密な===判定）とは役割が違う。 */
+    const EPS = 1e-9;
+    function yenForSentence(n){
+      const rounded = Math.round(n);
+      return { text: neg(fmtNum(rounded)) + '円', approx: Math.abs(n - rounded) > EPS };
+    }
+    function withApprox(v){ return (v.approx ? '約' : '') + v.text; }
+    function trimNum(str){
+      const v = Number(str);
+      return neg(String(v));
+    }
+
+    /* 将来額・入れた金額・運用益を計算する。表示可否の判定はしない。
+       月利は (1+年率)^(1/12)-1 を素の Math.pow では求めず、log1p/expm1 で
+       安定計算する。年率が0に極めて近い（が厳密には0でない）場合、
+       Math.pow(1+i,n)-1 は桁落ちで精度が崩れるため。年率が厳密に0のときだけ、
+       月利で割る式が0÷0になるので別処理にする（表示上の「約」EPSとは別物）。 */
+    function futureValue(P, C, rPercent, years){
+      const n = years * 12;
+      const investedTotal = P + C * n;
+      let future;
+      if (rPercent === 0){
+        future = investedTotal;
+      } else {
+        const r = rPercent / 100;
+        const i = Math.expm1(Math.log1p(r) / 12);
+        const growth = Math.expm1(n * Math.log1p(i));   // (1+i)^n - 1
+        future = P * (1 + growth) + C * growth / i;
+      }
+      const gain = future - investedTotal;
+      return { future: future, investedTotal: investedTotal, gain: gain };
+    }
+
+    /* 将来額・入れた金額が、表示できる範囲に収まっているかを判定する。
+       「入れた金額」側は複利の発散とは無関係に、単純な金額×月数だけで
+       MAX_FUTUREを超えうるため、将来額とは別に先に確認する。 */
+    function checkFuture(investedTotal, future){
+      if (!Number.isFinite(investedTotal) || investedTotal > MAX_FUTURE){
+        return { ok: false, reason: '毎月の積立額と期間の組み合わせでは、入れた金額だけで表示できる範囲を超えるため、結果を表示できません。毎月の積立額または期間を小さくしてください。' };
+      }
+      if (!Number.isFinite(future) || future > MAX_FUTURE){
+        return { ok: false, reason: '入力条件では将来額が非常に大きくなるため、結果を表示できません。年率または期間を小さくしてください。' };
+      }
+      return { ok: true };
+    }
+
+    /* 入力そのものの妥当性を判定する（範囲・形）。計算はしない。 */
+    function validateInputs(){
+      const pStr = principalEl.value.trim();
+      const cStr = contribEl.value.trim();
+      const rStr = rateEl.value.trim();
+      const yStr = yearsEl.value.trim();
+      if (pStr === '' || cStr === '' || rStr === '' || yStr === '') return { empty: true };
+
+      const P = Number(pStr), C = Number(cStr), r = Number(rStr), y = Number(yStr);
+      if (!Number.isFinite(P) || !Number.isFinite(C) || !Number.isFinite(r) || !Number.isFinite(y)) return { empty: true };
+
+      if (!Number.isInteger(y) || y < 1 || y > MAX_YEARS){
+        return { ok: false, reason: '期間は1〜' + MAX_YEARS + 'の整数（年）で入力してください。' };
+      }
+      if (r <= -100){
+        return { ok: false, reason: '年率が−100%以下の場合、資産価値が0以下になるため計算できません。' };
+      }
+      if (P < 0 || P > MAX_AMOUNT){
+        return { ok: false, reason: '最初の元本は0円から1000兆円までで入力してください。' };
+      }
+      if (C < 0 || C > MAX_AMOUNT){
+        return { ok: false, reason: '毎月の積立額は0円から1000兆円までで入力してください。' };
+      }
+      return { ok: true, P: P, C: C, r: r, y: y, pStr: pStr, cStr: cStr, rStr: rStr, yStr: yStr };
+    }
+
+    function buildSentence(d){
+      if (d.P === 0 && d.C === 0){
+        return '元本も毎月の積立もないため、将来額は0円のままです。';
+      }
+      if (d.r === 0){
+        return '年率が0%のため、将来額は入れた金額と同じです。';
+      }
+
+      /* 元本・毎月積立額は金額なので、年率・年数(trimNum)とは違い、他の金額と
+         同じ yenForSentence + 約 の扱いにする(工程8の「入力か計算結果かで
+         扱いを変えない」規則。実質値の「いまの金額」と同じ)。 */
+      const pText = withApprox(yenForSentence(d.P));
+      const cText = withApprox(yenForSentence(d.C));
+      const rText = trimNum(d.rStr);
+      const yText = trimNum(d.yStr);
+      const futureText = withApprox(yenForSentence(d.future));
+
+      let head;
+      if (d.C === 0){
+        head = '元本' + pText + 'を、年率' + rText + '%で' + yText + '年間運用すると、';
+      } else if (d.P === 0){
+        head = '毎月' + cText + 'を' + yText + '年間積み立て、年率' + rText + '%で運用すると、';
+      } else {
+        head = '元本' + pText + 'から始め、毎月' + cText + 'を' + yText + '年間積み立て、年率' + rText + '%で運用すると、';
+      }
+
+      const gainRounded = Math.round(d.gain);
+      let gainClause;
+      if (gainRounded === 0){
+        gainClause = '運用益は0円です。';
+      } else if (gainRounded > 0){
+        gainClause = '運用益は' + withApprox(yenForSentence(d.gain)) + 'です。';
+      } else {
+        gainClause = '運用による減少分は' + withApprox(yenForSentence(Math.abs(d.gain))) + 'です。';
+      }
+
+      if (d.C === 0){
+        return head + '将来額は' + futureText + 'です。' + gainClause;
+      }
+      const investedText = withApprox(yenForSentence(d.investedTotal));
+      return head + '将来額は' + futureText + 'です。このうち入れた金額は合計' + investedText + '、' + gainClause;
+    }
+
+    function showBlocked(reason){
+      setDash(futureEl); setDash(investedEl); setDash(gainEl);
+      noteEl.textContent = reason;
+      noteEl.hidden = false;
+      sentenceEl.textContent = reason;
+      resultsEl.hidden = false;
+    }
+
+    function render(){
+      const v = validateInputs();
+      if (v.empty){
+        resultsEl.hidden = true;
+        return;
+      }
+      if (!v.ok){
+        showBlocked(v.reason);
+        return;
+      }
+      const fv = futureValue(v.P, v.C, v.r, v.y);
+      const check = checkFuture(fv.investedTotal, fv.future);
+      if (!check.ok){
+        showBlocked(check.reason);
+        return;
+      }
+
+      const d = Object.assign({}, v, fv);
+      futureEl.textContent = yen(d.future);
+      investedEl.textContent = yen(d.investedTotal);
+      gainEl.textContent = yen(d.gain);
+      noteEl.textContent = '';
+      noteEl.hidden = true;
+      sentenceEl.textContent = buildSentence(d);
+      resultsEl.hidden = false;
+    }
+
+    [principalEl, contribEl, rateEl, yearsEl].forEach(el => el.addEventListener('input', render));
+    copyBtn.addEventListener('click', () => copyText(sentenceEl.textContent));
+    resetBtn.addEventListener('click', () => {
+      [principalEl, contribEl, rateEl, yearsEl].forEach(el => { el.value = ''; });
+      render();
+      principalEl.focus();
+    });
+  })();
+})();
+</script>
+</body>
+</html>
