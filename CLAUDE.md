@@ -20,6 +20,7 @@ Until 工程7 the whole site was a single `index.html` with a hash router (`#/co
 /tools/writing/kanji-check/index.html           漢字利用チェック
 /tools/numbers/number-comparison/index.html     数くらべ
 /tools/numbers/real-value/index.html            実質値
+/tools/numbers/compound-interest/index.html     複利
 ```
 
 `/tools/`, `/tools/writing/`, `/tools/numbers/` に `index.html` は置かない。GitHub Pages はディレクトリ一覧を返さないのでこれらは404になる。これは意図した状態であり、空のカテゴリページを先回りして作らない（ROADMAP §4 7番目）。ローカルの `python3 -m http.server` はディレクトリ一覧を返すため、この1点だけ本番と挙動が違う。
@@ -60,7 +61,7 @@ Each tool page consumes them like this, so the tool's own code stays byte-identi
 
 **この境界は意図的である。** ツール固有の計算・変換ロジックを `common.js` へ移さないこと。逆に、複数ページが同じロジックを持つ状態も作らないこと。`layoutGenkou()` が共通側にあるのは、文字数カウント（原稿用紙の枚数）と原稿用紙エディタの両方が使っており、禁則や原稿用紙仕様を直すたびに同期漏れの危険が出るため。判断基準は「実際に2ページ以上が使っているか」の一点。
 
-**Element IDs are prefixed per tool** (`cnt-`, `zh-`, `kn-`, `gk-`, `kj-`, `rt-`, `rv-`)。ページが分かれた今も接頭辞は維持する（CSSが全ページ共通なため、また `rt-` のように過去の名残を含むIDを安定させておくため）。なお 数くらべ の要素ID接頭辞 `rt-` は旧名「割合・増減率」の名残で、表示名やURL（`number-comparison`）とは一致しない。壊す理由がないので据え置いている。
+**Element IDs are prefixed per tool** (`cnt-`, `zh-`, `kn-`, `gk-`, `kj-`, `rt-`, `rv-`, `ci-`)。ページが分かれた今も接頭辞は維持する（CSSが全ページ共通なため、また `rt-` のように過去の名残を含むIDを安定させておくため）。なお 数くらべ の要素ID接頭辞 `rt-` は旧名「割合・増減率」の名残で、表示名やURL（`number-comparison`）とは一致しない。壊す理由がないので据え置いている。
 
 **結果の表示は共有クラスを使う。** 結果の文章枠・注記・値なしのダッシュは、数字ツールで共通の見た目になる。`.result-sentence` / `.result-sentence-label` / `.result-note` / `.val-dash` を使うこと。数くらべの `.rt-sentence` などは同じ定義を共有する別名として残してあるだけで、新しいツールでは使わない。
 
