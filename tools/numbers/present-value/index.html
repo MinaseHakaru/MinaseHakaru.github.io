@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>現在価値 | 道具帖</title>
+<meta name="description" content="将来のお金を、割引率で今の価値に割り引いて測ります。入力した数値は送信されません。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="道具帖">
+<meta property="og:title" content="現在価値 | 道具帖">
+<meta property="og:description" content="将来のお金を、割引率で今の価値に割り引いて測ります。入力した数値は送信されません。">
+<meta property="og:url" content="https://minasehakaru.github.io/tools/numbers/present-value/">
+<meta property="og:image" content="https://minasehakaru.github.io/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand-link" href="/"><span class="mark">帖</span><span class="name">道具帖</span></a>
+    <nav class="tool-links">
+      <a href="/tools/writing/character-count/">文字数カウント</a>
+      <a href="/tools/writing/width-converter/">全角⇔半角</a>
+      <a href="/tools/writing/kana-romaji/">かな⇔ローマ字</a>
+      <a href="/tools/writing/manuscript-paper/">原稿用紙</a>
+      <a href="/tools/writing/kanji-check/">漢字利用チェック</a>
+      <a href="/tools/numbers/number-comparison/">数くらべ</a>
+      <a href="/tools/numbers/real-value/">実質値</a>
+      <a href="/tools/numbers/compound-interest/">複利</a>
+      <a href="/tools/numbers/present-value/" class="active">現在価値</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="view">
+    <div class="tool-header">
+      <a class="back" href="/">← 道具帖トップ</a>
+      <p class="category">数字を読み解く</p>
+      <h2>現在価値</h2>
+      <p class="desc">将来のお金を、割引率で今の価値に割り引いて測ります。</p>
+    </div>
+    <div class="panel">
+      <div class="tool-body stack">
+        <p class="pv-guide">将来の金額・割引率・期間から、今の価値でいくらに相当するかを測ります。</p>
+
+        <div class="pv-fields">
+          <div class="pv-field">
+            <label for="pv-amount">将来の金額（円）</label>
+            <input type="number" id="pv-amount" aria-label="将来の金額の入力欄（円）" inputmode="decimal" placeholder="1000000">
+          </div>
+          <div class="pv-field narrow">
+            <label for="pv-rate">割引率（％）</label>
+            <input type="number" id="pv-rate" aria-label="割引率の入力欄（パーセント）" inputmode="decimal" step="0.1" placeholder="5">
+          </div>
+          <div class="pv-field narrow">
+            <label for="pv-years">期間（年）</label>
+            <input type="number" id="pv-years" aria-label="期間の入力欄（年）" inputmode="decimal" step="0.1" placeholder="10">
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="ghost" id="pv-reset">リセット</button>
+        </div>
+
+        <div id="pv-results" hidden>
+          <div class="stat-grid pv-grid">
+            <div class="stat-tile"><div class="val" id="pv-present">—</div><div class="lbl">現在価値</div></div>
+            <div class="stat-tile"><div class="val" id="pv-future">—</div><div class="lbl">将来の金額</div></div>
+            <div class="stat-tile"><div class="val" id="pv-diff">—</div><div class="lbl">差額</div></div>
+          </div>
+          <p class="result-note" id="pv-note" hidden></p>
+          <div class="result-sentence-label">文章にすると</div>
+          <div class="result-sentence" id="pv-sentence-box">
+            <button class="ghost copy-inline" id="pv-copy" aria-label="結果の文章をコピー">コピー</button>
+            <span id="pv-sentence"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-doc">
+      <section>
+        <h3>使い方</h3>
+        <p>将来のある時点で受け取る（または必要になる）金額・割引率・その時点までの期間を入れてください。期間は小数でも入れられます（例：1.5年）。割引率にマイナスを入れれば、現在の価値が将来の金額より大きくなる場合も測れます。</p>
+      </section>
+
+      <section>
+        <h3>計算の考え方</h3>
+        <div class="formula"><b>現在価値 = 将来の金額 ÷ (1 + 割引率)^期間</b></div>
+        <p>複利とは逆向きに、将来の金額を入力された割引率で「今」という時点まで割り引いて求めます。ここでの割引率は、金利・期待収益率・要求収益率など、文脈によって意味が変わる数値です。どの割引率が正しいかは道具の側では判断せず、入力された割引率をそのまま使って、将来の金額と現在の価値の関係だけを測ります。</p>
+      </section>
+
+      <section>
+        <h3>例</h3>
+        <p>将来の金額100万円を、割引率5%で10年分現在の価値に割り引くと、現在の価値は約613,913円です。将来の金額より約386,087円少なくなります。</p>
+      </section>
+
+      <section>
+        <h3>注意</h3>
+        <ul>
+          <li>ここでの現在価値は、入力した割引率が変わらず続いた場合の試算です。実際に使うべき割引率（金利や期待収益率など）を、この道具は判断しません。</li>
+          <li>割引率がマイナスのとき、現在の価値は将来の金額より大きくなります。これは将来のお金の値打ちが上がるという意味ではなく、入力した割引率のもとで数式を機械的に解いた結果です。</li>
+        </ul>
+        <p style="margin-top:12px;">物価の変化を考えに入れた実質的な価値を知りたいときは、<a href="/tools/numbers/real-value/">実質値</a>と組み合わせて考えてください。時間をそろえる現在価値と、物価水準をそろえる実質値は、別の物差しです。</p>
+      </section>
+    </div>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <p>入力内容はすべてブラウザ内で処理され、外部には送信されません。</p>
+  <p>水瀬衡が、文章や経済を書くときに使う小さな『ものさし』をもとにつくっています。</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  "use strict";
+  const { copyText, fmtNum } = window.Toolbox;
+
+  /* ===================== 現在価値 ===================== */
+  (function initPresentValue(){
+    const amountEl   = document.getElementById('pv-amount');
+    const rateEl      = document.getElementById('pv-rate');
+    const yearsEl     = document.getElementById('pv-years');
+    const resultsEl   = document.getElementById('pv-results');
+    const presentEl   = document.getElementById('pv-present');
+    const futureEl    = document.getElementById('pv-future');
+    const diffEl      = document.getElementById('pv-diff');
+    const noteEl      = document.getElementById('pv-note');
+    const sentenceEl  = document.getElementById('pv-sentence');
+    const resetBtn    = document.getElementById('pv-reset');
+    const copyBtn     = document.getElementById('pv-copy');
+
+    const MINUS = '−';
+    const MAX_YEARS   = 100;
+    const MAX_AMOUNT  = 1e15;   // 1000兆円（将来の金額の入力上限）
+    const MAX_PRESENT = 1e16;   // 1京円（現在価値の表示上限）
+
+    function setDash(el){
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.className = 'val-dash';
+      span.textContent = '—';
+      el.appendChild(span);
+    }
+    function neg(str){ return String(str).replace(/^-/, MINUS); }
+    /* Math.round(-0.5) は -0 を返し、そのまま toLocaleString すると "-0" になる
+       （実質値・複利の yen() にも共通する潜在的な丸め挙動。現在価値では差額が
+       ちょうど−0.5円になる境界ケースがあるため、ここで -0 を +0 へ正規化する）。 */
+    function roundYen(n){
+      const rounded = Math.round(n);
+      return Object.is(rounded, -0) ? 0 : rounded;
+    }
+    function yen(n){ return neg(fmtNum(roundYen(n))) + '円'; }
+    /* 「約」は計算結果が不正確だから付けるのではなく、表示のために丸めたときに付ける。
+       工程8（実質値）・工程10（複利）で確立した規則をそのまま踏襲する。 */
+    const EPS = 1e-9;
+    function yenForSentence(n){
+      const rounded = roundYen(n);
+      return { text: neg(fmtNum(rounded)) + '円', approx: Math.abs(n - rounded) > EPS };
+    }
+    function withApprox(v){ return (v.approx ? '約' : '') + v.text; }
+    function trimNum(str){
+      const v = Number(str);
+      return neg(String(v));
+    }
+
+    /* 現在価値・差額を計算する。表示可否の判定はしない。
+       F===0は真の0として即返す。r===0またはt===0は、数学上PV=Fと確定しているので、
+       log→exp往復による浮動小数の丸め誤差を避けるため短絡する（複利のr===0短絡と
+       同じ性質——経済的な特殊ケースではなく、数値精度を守るための処理）。
+       それ以外は、まずログ空間でMAX_PRESENT超過・0.5円未満（表示は0円になるが
+       数学的には正）を判定してから、通常域だけexp()で実際の値を作る。
+       0.5円未満のとき、表示は0円だが「真の0」ではないため、文章では常に
+       「約0円」として扱う（EPSによる比較には委ねない——真値がどれほど小さくても
+       Fが0でない限りPVは数学的に正であり、EPS=1e-9より小さい差でも意味は変わる）。 */
+    function presentValue(F, rPercent, t){
+      if (F === 0){
+        return { pv: 0, diff: 0, blocked: false, forcedZero: false };
+      }
+      const r = rPercent / 100;
+      if (r === 0 || t === 0){
+        return { pv: F, diff: 0, blocked: false, forcedZero: false };
+      }
+      const x = t * Math.log1p(r);
+      const logF = Math.log(F);
+      const logPV = logF - x;
+      const logMax = Math.log(MAX_PRESENT);
+      if (!Number.isFinite(logPV) || logPV > logMax){
+        return { blocked: true };
+      }
+      const logHalf = Math.log(0.5);
+      const pv = Math.exp(logPV);
+      const forcedZero = logPV < logHalf;
+      const diff = pv - F;
+      return { pv: pv, diff: diff, blocked: false, forcedZero: forcedZero };
+    }
+
+    function checkPresent(r){
+      if (r.blocked){
+        return { ok: false, reason: '入力条件では現在価値が非常に大きくなるため、結果を表示できません。入力値を見直してください。' };
+      }
+      return { ok: true };
+    }
+
+    /* 入力そのものの妥当性を判定する（範囲・形）。計算はしない。 */
+    function validateInputs(){
+      const fStr = amountEl.value.trim();
+      const rStr = rateEl.value.trim();
+      const yStr = yearsEl.value.trim();
+      if (fStr === '' || rStr === '' || yStr === '') return { empty: true };
+
+      const F = Number(fStr), r = Number(rStr), y = Number(yStr);
+      if (!Number.isFinite(F) || !Number.isFinite(r) || !Number.isFinite(y)) return { empty: true };
+
+      if (y < 0 || y > MAX_YEARS){
+        return { ok: false, reason: '期間は0以上' + MAX_YEARS + '以下（年）で入力してください。小数でも入力できます。' };
+      }
+      if (r <= -100){
+        return { ok: false, reason: '割引率が−100%以下の場合、現在価値を計算できません。' };
+      }
+      if (F < 0 || F > MAX_AMOUNT){
+        return { ok: false, reason: '将来の金額は0円から1000兆円までで入力してください。' };
+      }
+      return { ok: true, F: F, r: r, y: y, fStr: fStr, rStr: rStr, yStr: yStr };
+    }
+
+    function buildSentence(d){
+      const fText = withApprox(yenForSentence(d.F));
+      const rText = trimNum(d.rStr);
+      const yText = trimNum(d.yStr);
+      /* forcedZeroのときは、EPSによる比較を経由せず常に「約0円」とする。
+         真値がどれほど小さくても、Fが0でない限りPVは数学的に正だから。 */
+      const presentText = d.forcedZero ? '約0円' : withApprox(yenForSentence(d.pv));
+
+      const head = '将来の金額' + fText + 'を、割引率' + rText + '%で' + yText + '年分現在の価値に割り引くと、';
+
+      let tailClause;
+      if (d.diff < 0){
+        tailClause = '将来の金額より' + withApprox(yenForSentence(Math.abs(d.diff))) + '少なくなります。';
+      } else if (d.diff > 0){
+        tailClause = '将来の金額より' + withApprox(yenForSentence(Math.abs(d.diff))) + '多くなります。';
+      } else {
+        tailClause = '将来の金額と同じです。';
+      }
+
+      return head + '現在の価値は' + presentText + 'です。' + tailClause;
+    }
+
+    function showBlocked(reason){
+      setDash(presentEl); setDash(futureEl); setDash(diffEl);
+      noteEl.textContent = reason;
+      noteEl.hidden = false;
+      sentenceEl.textContent = reason;
+      resultsEl.hidden = false;
+    }
+
+    function render(){
+      const v = validateInputs();
+      if (v.empty){
+        resultsEl.hidden = true;
+        return;
+      }
+      if (!v.ok){
+        showBlocked(v.reason);
+        return;
+      }
+      const pvResult = presentValue(v.F, v.r, v.y);
+      const check = checkPresent(pvResult);
+      if (!check.ok){
+        showBlocked(check.reason);
+        return;
+      }
+
+      const d = Object.assign({}, v, pvResult);
+      presentEl.textContent = yen(d.pv);
+      futureEl.textContent = yen(d.F);
+      diffEl.textContent = yen(d.diff);
+      noteEl.textContent = '';
+      noteEl.hidden = true;
+      sentenceEl.textContent = buildSentence(d);
+      resultsEl.hidden = false;
+    }
+
+    [amountEl, rateEl, yearsEl].forEach(el => el.addEventListener('input', render));
+    copyBtn.addEventListener('click', () => copyText(sentenceEl.textContent));
+    resetBtn.addEventListener('click', () => {
+      [amountEl, rateEl, yearsEl].forEach(el => { el.value = ''; });
+      render();
+      amountEl.focus();
+    });
+  })();
+})();
+</script>
+</body>
+</html>

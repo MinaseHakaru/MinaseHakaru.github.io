@@ -308,6 +308,22 @@
     .ci-field input[type="number"], .ci-field.narrow input[type="number"]{ width: 100%; }
   }
 
+  /* ---- present value tool ---- */
+  .pv-guide{ font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+  .pv-fields{ display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .pv-field{ display: flex; flex-direction: column; gap: 6px; }
+  .pv-field label{ font-size: 0.78rem; color: var(--ink-soft); }
+  .pv-field input[type="number"]{ width: 150px; font-size: 1.05rem; padding: 9px 12px; }
+  .pv-field.narrow input[type="number"]{ width: 110px; }
+  .pv-grid{ grid-template-columns: repeat(3, 1fr); }
+  .pv-grid .stat-tile{ padding: 10px; }
+  .pv-grid .stat-tile .val{ font-size: 1.05rem; }
+  @media (max-width: 520px){
+    .pv-grid{ grid-template-columns: 1fr; }
+    .pv-field{ flex: 1 1 140px; }
+    .pv-field input[type="number"], .pv-field.narrow input[type="number"]{ width: 100%; }
+  }
+
   /* ---- tool documentation ----
      使い方 → 計算の考え方 → 例 → 注意 の4ブロック。数字ツールの標準形。 */
   .tool-doc{ margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
