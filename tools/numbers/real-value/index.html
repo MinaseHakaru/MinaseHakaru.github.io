@@ -34,6 +34,7 @@
       <a href="/tools/numbers/number-comparison/">数くらべ</a>
       <a href="/tools/numbers/real-value/" class="active">実質値</a>
       <a href="/tools/numbers/compound-interest/">複利</a>
+      <a href="/tools/numbers/present-value/">現在価値</a>
     </nav>
   </div>
 </header>
@@ -193,7 +194,15 @@
       if (Math.abs(n) < 0.05) return '0.0%';
       return (n > 0 ? '+' : MINUS) + Math.abs(n).toFixed(1) + '%';
     }
-    function yen(n){ return neg(fmtNum(Math.round(n))) + '円'; }
+    /* Math.round(-0.5) は -0 を返し、そのまま toLocaleString すると "-0" になる
+       （現在価値の実装で発見。差額や運用益がちょうど−0.5円になる境界で表示が
+       「−0円」になりうるため、ここで -0 を +0 へ正規化する。計算値・方向判定には
+       影響しない、表示層だけの補正）。 */
+    function roundYen(n){
+      const rounded = Math.round(n);
+      return Object.is(rounded, -0) ? 0 : rounded;
+    }
+    function yen(n){ return neg(fmtNum(roundYen(n))) + '円'; }
     /* 「約」は計算結果が不正確だから付けるのではなく、表示のために丸めたときに付ける。
        タイルは「値の一覧」なので桁を固定して揃えるが、文章は自然言語なので、
        表示解像度まで丸めたうえで、元の値とずれた場合だけ「約」を付ける。
@@ -207,7 +216,7 @@
       return { text: neg(String(rounded)), approx: Math.abs(mult - rounded) > EPS };
     }
     function yenForSentence(n){
-      const rounded = Math.round(n);             // 表示解像度：1円
+      const rounded = roundYen(n);               // 表示解像度：1円
       return { text: neg(fmtNum(rounded)) + '円', approx: Math.abs(n - rounded) > EPS };
     }
     function withApprox(v){ return (v.approx ? '約' : '') + v.text; }
