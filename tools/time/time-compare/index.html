@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時刻くらべ | 道具帖</title>
+<meta name="description" content="複数の都市の現在時刻を並べて比べ、前日・翌日を示します。選んだ都市はどこにも送信されません。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="道具帖">
+<meta property="og:title" content="時刻くらべ | 道具帖">
+<meta property="og:description" content="複数の都市の現在時刻を並べて比べ、前日・翌日を示します。選んだ都市はどこにも送信されません。">
+<meta property="og:url" content="https://minasehakaru.github.io/tools/time/time-compare/">
+<meta property="og:image" content="https://minasehakaru.github.io/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand-link" href="/"><span class="mark">帖</span><span class="name">道具帖</span></a>
+    <nav class="tool-links">
+      <a href="/tools/writing/character-count/">文字数カウント</a>
+      <a href="/tools/writing/width-converter/">全角⇔半角</a>
+      <a href="/tools/writing/kana-romaji/">かな⇔ローマ字</a>
+      <a href="/tools/writing/manuscript-paper/">原稿用紙</a>
+      <a href="/tools/writing/kanji-check/">漢字利用チェック</a>
+      <a href="/tools/numbers/number-comparison/">数くらべ</a>
+      <a href="/tools/numbers/real-value/">実質値</a>
+      <a href="/tools/numbers/compound-interest/">複利</a>
+      <a href="/tools/numbers/present-value/">現在価値</a>
+      <a href="/tools/time/time-compare/" class="active">時刻くらべ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="view">
+    <div class="tool-header">
+      <a class="back" href="/">← 道具帖トップ</a>
+      <p class="category">時間を見渡す</p>
+      <h2>時刻くらべ</h2>
+      <p class="desc">選んだ都市の現在時刻を並べて比べ、前日・翌日を示します。</p>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="tc-city-select" class="tc-select" aria-label="追加する都市の選択欄"></select>
+          <button class="primary" id="tc-add">追加</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="ghost" id="tc-refresh">更新</button>
+        </div>
+      </div>
+      <div class="tool-body">
+        <p class="tc-guide">都市を選んで追加すると、現在時刻・日付・前日翌日をまとめて比較できます。</p>
+        <div class="tc-cards" id="tc-cards"></div>
+      </div>
+    </div>
+
+    <div class="tool-doc">
+      <section>
+        <h3>使い方</h3>
+        <p>都市を選んで「追加」を押すと、カードが増えます。カードの「削除」を押すとそのカードだけを取り除けます。すでに追加した都市は選択肢から消えるため、同じ都市を重ねて追加することはできません。</p>
+        <p>時刻は追加した瞬間、または「更新」を押した瞬間で止まります。時間が経っても自動では動かないので、最新の時刻を見たいときは「更新」を押してください。初期状態では、端末のタイムゾーンを自動検出した1件のカードから始まります。</p>
+      </section>
+
+      <section>
+        <h3>時刻の考え方</h3>
+        <p>「前日」「翌日」のバッジは、端末のローカルな年月日と、その都市のローカルな年月日を比べて決めています。基準になるのは常に端末の日付で、カードの並び順や削除の可否とは関係ありません。</p>
+        <p>夏時間（サマータイム）の反映は、ブラウザが持つタイムゾーンデータ（IANAタイムゾーンデータベース）にすべて委ねており、この道具は独自のオフセット表を持ちません。ブラウザやOSのタイムゾーンデータが更新されていない環境では、実際の制度変更（サマータイムの開始・廃止など）と表示がずれる場合があります。</p>
+      </section>
+
+      <section>
+        <h3>例</h3>
+        <p>端末が日本時間で9月10日23時30分のとき、オークランドの時計はすでに9月11日2時30分になっているため「翌日」のバッジが付きます。同じ瞬間のロサンゼルスは9月10日7時30分なので、バッジは付きません（同日）。</p>
+        <p>逆に端末が日本時間で9月10日0時30分のような時間帯では、ロサンゼルスの時計はまだ前日の9月9日を指しているため、「前日」のバッジが付きます。</p>
+      </section>
+
+      <section>
+        <h3>注意</h3>
+        <ul>
+          <li>選んだ都市はどこにも送信されません。すべてブラウザの中だけで計算しています。</li>
+          <li>表示は取得した瞬間の時刻のまま止まります。ページを開いたままにしていても自動では更新されないので、最新の時刻を見るには「更新」を押してください。</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <p>入力内容はすべてブラウザ内で処理され、外部には送信されません。</p>
+  <p>水瀬衡が、文章や経済を書くときに使う小さな『ものさし』をもとにつくっています。</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== 時刻くらべ =====================
+     時刻計算はすべて Intl.DateTimeFormat + IANA タイムゾーン識別子に委任する。
+     サイト内に持つのは「都市表示名 → IANA識別子」の静的対応表のみで、
+     UTCオフセット・DST規則・国別ルールは一切自前で保持しない
+     （CLAUDE.md「時点依存のデータをサイト内に持たない」、ROADMAP §6）。 */
+  const CITY_TABLE = [
+    { label: "東京",          tz: "Asia/Tokyo" },
+    { label: "ソウル",         tz: "Asia/Seoul" },
+    { label: "上海",          tz: "Asia/Shanghai" },
+    { label: "香港",          tz: "Asia/Hong_Kong" },
+    { label: "台北",          tz: "Asia/Taipei" },
+    { label: "シンガポール",    tz: "Asia/Singapore" },
+    { label: "バンコク",       tz: "Asia/Bangkok" },
+    { label: "ジャカルタ",      tz: "Asia/Jakarta" },
+    { label: "デリー",         tz: "Asia/Kolkata" },
+    { label: "ドバイ",         tz: "Asia/Dubai" },
+    { label: "モスクワ",       tz: "Europe/Moscow" },
+    { label: "イスタンブール",   tz: "Europe/Istanbul" },
+    { label: "パリ",          tz: "Europe/Paris" },
+    { label: "ベルリン",       tz: "Europe/Berlin" },
+    { label: "ロンドン",       tz: "Europe/London" },
+    { label: "ヨハネスブルグ",   tz: "Africa/Johannesburg" },
+    { label: "サンパウロ",      tz: "America/Sao_Paulo" },
+    { label: "ニューヨーク",    tz: "America/New_York" },
+    { label: "シカゴ",         tz: "America/Chicago" },
+    { label: "デンバー",       tz: "America/Denver" },
+    { label: "ロサンゼルス",    tz: "America/Los_Angeles" },
+    { label: "アンカレジ",      tz: "America/Anchorage" },
+    { label: "ホノルル",       tz: "Pacific/Honolulu" },
+    { label: "オークランド",    tz: "Pacific/Auckland" },
+    { label: "シドニー",       tz: "Australia/Sydney" },
+    { label: "パース",        tz: "Australia/Perth" },
+  ];
+
+  (function initTimeCompare(){
+    const selectEl  = document.getElementById('tc-city-select');
+    const addBtn    = document.getElementById('tc-add');
+    const refreshBtn = document.getElementById('tc-refresh');
+    const cardsEl   = document.getElementById('tc-cards');
+
+    let cities = [];        // 追加順の {label, tz} の配列
+    let snapshot = null;    // 描画の基準にする単一のDate（スナップショット方式）
+
+    /* 端末のローカル年月日。Dateのgetter類は常に端末のタイムゾーンで解釈される。 */
+    function localYMD(date){
+      return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() };
+    }
+    /* 指定タイムゾーンでのローカル年月日をformatToPartsで取り出す（文字列パース由来の
+       ロケール差を避ける）。 */
+    function tzYMD(date, tz){
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric'
+      }).formatToParts(date);
+      const get = (type) => Number(parts.find(p => p.type === type).value);
+      return { y: get('year'), m: get('month'), d: get('day') };
+    }
+    /* カレンダー日付同士の差。時刻を無視した年月日だけをUTC疑似値にして86400000で
+       割る（タイムゾーンの罠を踏まない方法）。時差の性質上、結果は必ず-1/0/+1。 */
+    function dayDiff(a, b){
+      const ua = Date.UTC(a.y, a.m - 1, a.d);
+      const ub = Date.UTC(b.y, b.m - 1, b.d);
+      return Math.round((ub - ua) / 86400000);
+    }
+    function formatTime(date, tz){
+      // hourCycle:'h23' で 00:00〜23:59 に固定する（hour12:falseだけだと環境により
+      // 深夜0時が「24:00」と表示される既知の癖があるため）。
+      return new Intl.DateTimeFormat('ja-JP', {
+        timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).format(date);
+    }
+    function formatDate(date, tz){
+      const parts = new Intl.DateTimeFormat('ja-JP', {
+        timeZone: tz, month: 'numeric', day: 'numeric', weekday: 'short'
+      }).formatToParts(date);
+      const get = (type) => parts.find(p => p.type === type).value;
+      return `${get('month')}/${get('day')}（${get('weekday')}）`;
+    }
+
+    function detectInitialCity(){
+      let tz;
+      try{
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      } catch(e){
+        tz = 'UTC';
+      }
+      const match = CITY_TABLE.find(c => c.tz === tz);
+      // 一致しなければ「端末の時刻」として表示する。識別子の取得に失敗した
+      // ことを理由に東京等へフォールバックはしない（利用者の位置を勝手に
+      // 置き換えることになるため）。
+      return match ? { label: match.label, tz: match.tz } : { label: '端末の時刻', tz: tz };
+    }
+
+    /* 追加候補は「まだ追加していない都市」だけに毎回作り直す。トースト等で
+       重複エラーを出すのではなく、そもそも重複を選べない状態にする。 */
+    function rebuildSelect(){
+      const addedTz = new Set(cities.map(c => c.tz));
+      const available = CITY_TABLE.filter(c => !addedTz.has(c.tz));
+      selectEl.innerHTML = '';
+      available.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.tz;
+        opt.textContent = c.label;
+        selectEl.appendChild(opt);
+      });
+      const none = available.length === 0;
+      selectEl.disabled = none;
+      addBtn.disabled = none;
+    }
+
+    function renderCards(){
+      cardsEl.innerHTML = '';
+      const ref = localYMD(snapshot);
+      cities.forEach((city, idx) => {
+        const cityDate = tzYMD(snapshot, city.tz);
+        const diff = dayDiff(ref, cityDate);
+
+        const card = document.createElement('div');
+        card.className = 'tc-card';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'ghost tc-remove';
+        removeBtn.type = 'button';
+        removeBtn.textContent = '削除';
+        removeBtn.setAttribute('aria-label', city.label + 'のカードを削除');
+        removeBtn.addEventListener('click', () => removeCity(idx));
+
+        const cityEl = document.createElement('div');
+        cityEl.className = 'tc-city';
+        cityEl.textContent = city.label;
+
+        const timeEl = document.createElement('div');
+        timeEl.className = 'tc-time';
+        timeEl.textContent = formatTime(snapshot, city.tz);
+
+        const dateEl = document.createElement('div');
+        dateEl.className = 'tc-date';
+        dateEl.textContent = formatDate(snapshot, city.tz);
+
+        const badgeRow = document.createElement('div');
+        badgeRow.className = 'tc-badge-row';
+        if (diff !== 0){
+          const badge = document.createElement('span');
+          badge.className = 'tc-badge';
+          badge.textContent = diff < 0 ? '前日' : '翌日';
+          badgeRow.appendChild(badge);
+        }
+
+        card.appendChild(removeBtn);
+        card.appendChild(cityEl);
+        card.appendChild(timeEl);
+        card.appendChild(dateEl);
+        card.appendChild(badgeRow);
+        cardsEl.appendChild(card);
+      });
+    }
+
+    /* 追加＝観測対象が増えるので新しい基準時刻を取り直して全カードを
+       再描画する。削除＝観測結果の一部を隠すだけなので基準時刻は動かさない。 */
+    function addCity(tz){
+      const entry = CITY_TABLE.find(c => c.tz === tz);
+      if (!entry) return;
+      cities.push({ label: entry.label, tz: entry.tz });
+      snapshot = new Date();
+      rebuildSelect();
+      renderCards();
+    }
+    function removeCity(idx){
+      cities.splice(idx, 1);
+      rebuildSelect();
+      renderCards();
+    }
+    function refresh(){
+      snapshot = new Date();
+      renderCards();
+    }
+
+    addBtn.addEventListener('click', () => {
+      if (selectEl.value) addCity(selectEl.value);
+    });
+    refreshBtn.addEventListener('click', refresh);
+
+    cities = [detectInitialCity()];
+    snapshot = new Date();
+    rebuildSelect();
+    renderCards();
+  })();
+})();
+</script>
+</body>
+</html>
