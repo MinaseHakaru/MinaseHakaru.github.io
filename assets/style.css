@@ -66,25 +66,38 @@
   .brand-link{ display: flex; align-items: baseline; gap: 8px; text-decoration: none; flex: none; }
   .brand-link .mark{ font-family: "Shippori Mincho", serif; font-size: 1.3rem; color: var(--accent); }
   .brand-link .name{ font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 1.05rem; color: var(--ink); }
-  nav.tool-links{ display: flex; gap: 4px; flex-wrap: wrap; }
-  nav.tool-links a{
-    font-size: 0.8rem; color: var(--ink-soft); text-decoration: none;
+  nav.tool-links{ display: flex; gap: 4px; }
+
+  .nav-cat{ position: relative; }
+  .nav-cat summary{
+    list-style: none; cursor: pointer; user-select: none;
+    font-size: 0.8rem; color: var(--ink-soft);
     padding: 6px 10px; border-radius: 6px;
   }
-  nav.tool-links a:hover{ background: var(--surface-sunken); color: var(--ink); }
-  nav.tool-links a.active{ background: var(--accent-soft); color: var(--accent-strong); font-weight: 500; }
+  .nav-cat summary::-webkit-details-marker{ display: none; }
+  .nav-cat summary:hover{ background: var(--surface-sunken); color: var(--ink); }
+  .nav-cat summary.active{ background: var(--accent-soft); color: var(--accent-strong); font-weight: 500; }
 
-  /* Mobile: keep the brand on its own line, and let the tool nav scroll
-     horizontally on one line instead of wrapping (interim fix scoped to
-     narrow widths only, ahead of the real nav redesign in ROADMAP §4 6番目). */
+  .nav-cat-panel{
+    position: absolute; top: calc(100% + 6px); left: 0;
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px; min-width: 180px;
+    box-shadow: var(--shadow);
+    z-index: 30;
+  }
+  .nav-cat-panel a{
+    font-size: 0.8rem; color: var(--ink-soft); text-decoration: none;
+    padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+  }
+  .nav-cat-panel a:hover{ background: var(--surface-sunken); color: var(--ink); }
+  .nav-cat-panel a.active{ background: var(--accent-soft); color: var(--accent-strong); font-weight: 500; }
+
+  /* 右端カテゴリ(時間)のパネルは右揃えにして画面右端へのはみ出しを防ぐ。 */
+  .nav-cat:last-child .nav-cat-panel{ left: auto; right: 0; }
+
   @media (max-width: 640px){
     .nav-inner{ flex-direction: column; align-items: stretch; gap: 10px; flex-wrap: nowrap; }
-    nav.tool-links{
-      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
-      scrollbar-width: none; width: 100%;
-    }
-    nav.tool-links::-webkit-scrollbar{ display: none; }
-    nav.tool-links a{ flex: none; white-space: nowrap; }
   }
 
   section.view{ padding-top: 32px; }

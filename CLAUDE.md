@@ -46,7 +46,7 @@ There is no build/lint/test tooling. To develop:
 **Per-tool pages, shared assets.** Each tool is one `index.html` under its own real URL, containing that tool's markup, its tool-specific JS (calculation/conversion logic, and any static data such as the kanji-grade table) as an inline `<script>`, and nothing else. Two files are shared by every page:
 
 - `/assets/style.css` — all CSS for the whole site, including per-tool styles. One place to change the palette.
-- `/assets/common.js` — **only what more than one page actually uses.** `window.Toolbox` として公開しているのは `showToast` / `copyText` / `fmtNum` / `escapeHtml` / `layoutGenkou`（＋禁則定数と `GENKOU_COLS`・`GENKOU_ROWS`・`GENKOU_PER_SHEET`）。ほかに `scrollNavToActive()` を内部に持ち、読み込み時に自動実行する（モバイル幅の1行横スクロールナビで、現在のツールが画面外にあると自分の居場所が見えないため、見える位置へ寄せる）。こちらは公開していない。
+- `/assets/common.js` — **only what more than one page actually uses.** `window.Toolbox` として公開しているのは `showToast` / `copyText` / `fmtNum` / `escapeHtml` / `layoutGenkou`（＋禁則定数と `GENKOU_COLS`・`GENKOU_ROWS`・`GENKOU_PER_SHEET`）。ナビの現在地表示は`<details>`のネイティブな開閉・排他制御とCSSの`.active`クラスだけで完結しており、専用のJSは持たない（旧`scrollNavToActive()`は横スクロールナビの廃止に伴い削除した）。
 
 Each tool page consumes them like this, so the tool's own code stays byte-identical to what it was in the single-file era:
 
@@ -110,7 +110,7 @@ Typography: **Shippori Mincho** (serif — branding mark, tool titles), **Zen Ka
 ビルドがないため、ヘッダーナビとフッターは全8ファイルに重複している。新しいツールを追加するときは：
 
 1. `/tools/<カテゴリ>/<スラッグ>/index.html` を作る（既存ツールのページをひな形にする）。スラッグは英語で、表示名が変わっても意味がずれにくいものにする。
-2. **全ページ**（トップ・6ツール・404）の `nav.tool-links` に1行足す。現在のページのリンクにだけ `class="active"` を付ける。
+2. **全ページ**（トップ・既存ツール・404）の `nav.tool-links` 内、該当カテゴリの `<details class="nav-cat">` 内に1行足す。新しいツールのページ自身では、所属カテゴリの `<summary>` に `class="active"` を付け、その中の自分のリンクにも `class="active"` を付ける（`open` 属性は付けない——初期状態は常に閉じる）。
 3. トップページ `#view-cover` の該当 `.cover-group` に `.tool-card` を足す。
 4. そのページ固有の `<title>` と `<meta name="description">` を書く。
 5. ツール固有のCSSは `/assets/style.css` の末尾付近にセクションコメント付きで足す。
@@ -123,7 +123,7 @@ Typography: **Shippori Mincho** (serif — branding mark, tool titles), **Zen Ka
 - トップページ(`#view-cover`)はカテゴリごとに `.cover-group` で分け、各グループの先頭に `.cover-group-heading` を置く。この見出しは意図的に非インタラクティブ — リンクにせず、タブ・折り畳み・選択式UIにもしない。見た目も `.stat-group h2` や `.rt-sentence-label` と同じ「静かな小見出し」系統(0.72rem・太字・字間広め・`--ink-faint`・背景/枠なし)を流用し、階層が大げさに見えないようにしている。
 - 個別ツールページの `.tool-header` にも所属カテゴリを `<p class="category">` として表示する(「← 道具帖トップ」とh2見出しの間)。こちらもリンクにしない — カテゴリ専用ページがまだ存在せず、押せる要素にすると遷移先と表示が食い違うため。
 - 「時間を見渡す」は時刻くらべの追加で最初のツールを得た。ツールが1つもなかった間はDOM上にも一切出力しない(Coming soon等のプレースホルダーも出さない)方針を採っており、最初のツール追加と同時に `.cover-group` を1つ追加した。次にツールが1つもないカテゴリができた場合も同じ扱いにすること。
-- URLはカテゴリ階層を含むが(`/tools/writing/...`)、ヘッダーナビは6ツールを平置きしたまま。**URLの階層化とナビの階層化は別の判断**であり、ナビのカテゴリ化はROADMAP §4 6番目の導入条件を満たすまで行わない。
+- URLはカテゴリ階層を含み(`/tools/writing/...`)、ヘッダーナビもROADMAP §4 6番目の導入条件成立を受けて階層化済み。ヘッダーの`nav.tool-links`は3つの`<details name="nav-cat">`（表示ラベルは「文章／数字／時間」というナビ専用の短縮形——正式なカテゴリ名称はトップページの見出し等でこれまで通り使う）で構成し、各`<details>`の中に該当カテゴリのツールへの`<a>`を並べる。初期状態は全カテゴリとも閉じており、`open`属性による自動展開はしない。現在地は「所属カテゴリの`summary`をactive表示」「開いたときの現在ツールの`<a>`もactive表示」という二段階で示す。パネルはオーバーレイのドロップダウンとし、通常のフローで下に押し広げる方式は採らない。外側クリックで閉じるための独自JSも追加しない(`<details>`のネイティブ挙動をそのまま使う)。
 
 ## 原稿用紙エディタ (縦書き)
 

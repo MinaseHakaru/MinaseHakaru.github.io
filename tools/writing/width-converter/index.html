@@ -26,16 +26,31 @@
   <div class="nav-inner">
     <a class="brand-link" href="/"><span class="mark">帖</span><span class="name">道具帖</span></a>
     <nav class="tool-links">
-      <a href="/tools/writing/character-count/">文字数カウント</a>
-      <a href="/tools/writing/width-converter/" class="active">全角⇔半角</a>
-      <a href="/tools/writing/kana-romaji/">かな⇔ローマ字</a>
-      <a href="/tools/writing/manuscript-paper/">原稿用紙</a>
-      <a href="/tools/writing/kanji-check/">漢字利用チェック</a>
-      <a href="/tools/numbers/number-comparison/">数くらべ</a>
-      <a href="/tools/numbers/real-value/">実質値</a>
-      <a href="/tools/numbers/compound-interest/">複利</a>
-      <a href="/tools/numbers/present-value/">現在価値</a>
-      <a href="/tools/time/time-compare/">時刻くらべ</a>
+      <details name="nav-cat" class="nav-cat">
+        <summary class="active" aria-label="文章づくり道具帖">文章</summary>
+        <div class="nav-cat-panel">
+          <a href="/tools/writing/character-count/">文字数カウント</a>
+          <a href="/tools/writing/width-converter/" class="active">全角⇔半角</a>
+          <a href="/tools/writing/kana-romaji/">かな⇔ローマ字</a>
+          <a href="/tools/writing/manuscript-paper/">原稿用紙</a>
+          <a href="/tools/writing/kanji-check/">漢字利用チェック</a>
+        </div>
+      </details>
+      <details name="nav-cat" class="nav-cat">
+        <summary aria-label="数字を読み解く">数字</summary>
+        <div class="nav-cat-panel">
+          <a href="/tools/numbers/number-comparison/">数くらべ</a>
+          <a href="/tools/numbers/real-value/">実質値</a>
+          <a href="/tools/numbers/compound-interest/">複利</a>
+          <a href="/tools/numbers/present-value/">現在価値</a>
+        </div>
+      </details>
+      <details name="nav-cat" class="nav-cat">
+        <summary aria-label="時間を見渡す">時間</summary>
+        <div class="nav-cat-panel">
+          <a href="/tools/time/time-compare/">時刻くらべ</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>

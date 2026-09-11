@@ -76,21 +76,6 @@
     return sheets;
   }
 
-  /* ===================== nav ===================== */
-  /* モバイル幅ではツールナビが1行の横スクロールになるため、現在のツールが
-     画面外にあると自分の居場所が見えない。読み込み時に見える位置へ寄せる。 */
-  function scrollNavToActive(){
-    const navEl = document.querySelector('nav.tool-links');
-    const activeLink = document.querySelector('nav.tool-links a.active');
-    if (!navEl || !activeLink) return;
-    const navRect = navEl.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
-    if (linkRect.left < navRect.left) navEl.scrollLeft -= (navRect.left - linkRect.left) + 12;
-    else if (linkRect.right > navRect.right) navEl.scrollLeft += (linkRect.right - navRect.right) + 12;
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scrollNavToActive);
-  else scrollNavToActive();
-
   global.Toolbox = {
     showToast, copyText, fmtNum, escapeHtml,
     layoutGenkou, KINSOKU_HEAD_FORBID, GENKOU_OPEN_BRACKETS,
