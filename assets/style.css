@@ -115,6 +115,11 @@
     font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--ink-faint); margin: 0 0 10px;
   }
+  /* 関連サイト（運営者の別サイトの紹介。道具の一覧とは分け、通常のテキストリンクで置く） */
+  .cover-related{ margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .cover-related .related-link{ margin: 0 0 4px; font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 1.05rem; }
+  .cover-related .related-link a{ color: var(--accent); }
+  .cover-related .related-desc{ margin: 0; color: var(--ink-soft); font-size: 0.88rem; max-width: 56ch; }
   .card-grid{
     display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
   }
